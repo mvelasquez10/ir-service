@@ -1,0 +1,9 @@
+FROM python:3-alpine
+WORKDIR /app
+COPY ir_entities ./ir_entities
+COPY ir_agent_tc ./ir_agent_tc
+COPY setup.py .
+RUN python -m pip install .
+RUN python -m pip install --no-cache-dir -r ./ir_agent_tc/requirements.txt
+EXPOSE 5000
+CMD ["python", "./ir_agent_tc/startup.py"]

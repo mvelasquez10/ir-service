@@ -1,0 +1,7 @@
+quart
+requests
+motor
+pybreaker
+pika
+Pillow
+protobuf

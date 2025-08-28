@@ -1,0 +1,76 @@
+syntax = "proto3";
+
+package ir_entities;
+
+option py_generic_services = true;
+
+// Enum for process status
+enum ProcessStatus {
+    CREATED = 0;
+    READY = 1;
+    WAITING = 2;
+    PROCESSING = 3;
+    COMPLETED = 4;
+    DELIVERED = 5;
+}
+
+// Message for DeviceDocument
+message DeviceDocument {
+    string os = 1;
+    string os_version = 2;
+    string brand = 3;
+    string device_id = 4;
+    string device_name = 5;
+    string app_version = 6;
+    string build_number = 7;
+}
+
+// Message for ImageDocument
+message ImageDocument {
+    string id = 1;
+    bytes image = 2;
+    string created = 3;   // Using string for ISO-8601 formatted dates
+    string custom_id = 4;
+    string gridfs_file_id = 5;
+}
+
+// Message for SceneDocument
+message SceneDocument {
+    string id = 1;
+    string task_id = 2;
+    string created = 3;   // Using string for ISO-8601 formatted dates
+    string custom_id = 4;
+    repeated ImageDocument images = 5;
+}
+
+// Message for SessionDocument
+message SessionDocument {
+    string id = 1;
+    string store_id = 2;
+    string user_id = 3;
+    string client = 4;
+    string user = 5;
+    string store = 6;
+    string chain = 7;
+    string chain_store_code = 8;
+    DeviceDocument device = 9;
+    string created = 10;  // Using string for ISO-8601 formatted dates
+    string sent = 11;     // Using string for ISO-8601 formatted dates
+    string completed = 12; // Using string for ISO-8601 formatted dates
+    string custom_id = 13;
+    ProcessStatus status = 14;
+    repeated SceneDocument scenes = 15;
+    string results = 16;
+    string filtered_results = 17;
+    string answers = 18;
+}
+
+// Message for the service response
+message ResponseMessage {
+    string message = 1;
+}
+
+// Definition of the IR_service
+service TCIRService {
+    rpc createSession (SessionDocument) returns (ResponseMessage);
+}

@@ -1,0 +1,7 @@
+quart
+pymongo
+pybreaker
+pika
+grpcio
+grpcio-tools
+protobuf

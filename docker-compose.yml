@@ -1,0 +1,71 @@
+services:
+  rabbit:
+    image: rabbitmq:3-management
+    container_name: rabbit
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    environment:
+      RABBITMQ_DEFAULT_USER: guest
+      RABBITMQ_DEFAULT_PASS: guest
+    volumes:
+      - "${RABBITMQ_VOLUME}:/var/lib/rabbitmq"
+    networks:
+      - ir-service-network
+
+  mongo:
+    image: mongo:latest
+    container_name: mongo
+    ports:
+      - "27017:27017"
+    volumes:
+      - "${MONGO_VOLUME}:/data/db"
+    networks:
+      - ir-service-network
+
+  ir-service:
+    build:
+      context: .
+      dockerfile: Dockerfile_ir_service
+    container_name: ir-service
+    ports:
+      - "5000:5000"
+    depends_on:
+      - rabbit
+      - mongo
+    env_file:
+      - ir_service/environment/.env
+    networks:
+      - ir-service-network
+
+  ir-agent-trax:
+    build:
+      context: .
+      dockerfile: Dockerfile_ir_agent_tax
+    container_name: ir-agent-trax
+    ports:
+      - "5001:5000"
+    depends_on:
+      - rabbit
+      - mongo
+    env_file:
+      - ir_agent_trax/environment/.env
+    networks:
+      - ir-service-network
+
+  ir-agent-tc:
+    build:
+      context: .
+      dockerfile: Dockerfile_ir_agent_tc
+    container_name: ir-agent-tc
+    ports:
+      - "5002:5000"
+    depends_on:
+      - rabbit
+      - mongo
+    networks:
+      - ir-service-network
+
+networks:
+  ir-service-network:
+    driver: bridge
